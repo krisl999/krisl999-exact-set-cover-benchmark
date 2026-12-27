@@ -38,13 +38,31 @@ for local checks).
   edges files plus synthetic hidden-style batches, with ablation of
   each kept item in the final combination (a renumber tie-break and an
   extra packing bound were merged, measured net-negative, and dropped).
+- Round 4 added: SWAR dominance scan, one-pass renumber + branch
+  tables, SWAR greedy argmax, map-iterator parsing, child ordering by
+  subset-size range (residual-size sort with a greedy-cover bonus on
+  uniform instances, low-gain deferral otherwise), gated gap narrowing
+  (min-conflict packing bound + budget-capped drop-3 local search on
+  the greedy cover), and gated dual-feasible element weights
+  (coordinate ascent from greedy-cover pricing; the residual weight
+  sum rides in the high bits of the packed gains, so the extra prune
+  is one integer compare per node).
+- Round 5 (final) added exclusion branching: the i-th child branch
+  forbids options 0..i-1, partitioning the search by the first tried
+  option a cover uses and killing duplicate subtrees sibling dominance
+  misses (nodes -12.5%); the dual-weight gate was extended to hard
+  gap-3 instances (ub >= 10) and the dynamic branch scan widened
+  8 -> 12. The duplicated dual search variants were merged back into
+  the plain search (threshold as a default argument), cutting source
+  59 -> 48 KB and per-run compile time by about a fifth, since every
+  scored run compiles the source fresh.
 
 ## Local results
 
 Official examples (ex1-brief, ex2-edges, p1-practice, p2-large) all match
-the reference outputs exactly; in-process solve about 0 / 20 / 61 / 46 ms
-and whole-run wall time locally about 23 / 44 / 86 / 69 ms including
-Python start (limit 1.7 s per test). Six synthetic hidden-style batches:
-294 -> 215 -> 191 ms across two optimization rounds. 1500 random small
-instances match brute force, 92 synthetic batches match the previous
-version's answers; `python3 test_main.py` passes.
+the reference outputs exactly; in-process solve about 0 / 18 / 49 / 38 ms
+(limit 1.7 s per test). Six synthetic hidden-style batches:
+294 -> 215 -> 191 -> 180 -> 165 -> ~155 ms across five optimization
+rounds. 2500 random small instances match brute force, synthetic
+batches match the previous version's answers; `python3 test_main.py`
+passes.
